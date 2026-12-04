@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load jobs_extras %}
+{% block title %}Сообщения{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 52rem;">
+    <h1 class="h2 mb-3">Сообщения</h1>
+    {% for application in conversations %}
+        <a class="conversation{% if application.unread_count %} is-unread{% endif %}" href="{{ application.get_chat_url }}">
+            {% with vacancy=application.vacancy %}
+            <div class="d-flex justify-content-between gap-3">
+                <div>
+                    <div class="conversation-title">{{ vacancy.title }}</div>
+                    <div class="conversation-partner">
+                        {% if vacancy.owner_id == user.pk %}
+                            Соискатель: <strong>{{ application.applicant.get_full_name|default:application.applicant.username }}</strong>
+                        {% else %}
+                            Работодатель: <strong>{{ vacancy.company_name }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0 text-end">
+                    <time class="small text-body-secondary" datetime="{{ application.last_activity|date:'c' }}">{{ application.last_activity|date:"j E, H:i" }}</time>
+                    {% if application.unread_count %}
+                        <span class="badge match-badge">{{ application.unread_count }} {{ application.unread_count|ru_plural:"новое,новых,новых" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="conversation-details">
+                <span>{{ vacancy.company_name }}</span><span>{{ vacancy.city }}</span><span>{{ vacancy.salary_display }}</span><span>отклик от {{ application.created_at|date:"j E Y" }}</span>
+                <span class="badge {{ application.status_css }}">{{ application.get_status_display }}</span>
+            </div>
+            {% endwith %}
+            <div class="conversation-last">
+                {% if application.last_text %}
+                    {% if application.last_author_id == user.pk %}<span class="text-body-secondary">Вы:</span>{% endif %}
+                    {{ application.last_text|truncatechars:140 }}
+                {% else %}
+                    <span class="text-body-secondary">Сообщений пока нет — напишите первым.</span>
+                {% endif %}
+            </div>
+        </a>
+    {% empty %}
+        <div class="panel">
+            <p class="mb-0">
+                Переписок пока нет. Переписка появляется у каждого отклика:
+                {% if is_organization %}откройте отклики на свою вакансию в разделе <a href="{% url 'jobs:my_vacancies' %}">«Мои вакансии»</a>.{% else %}откликнитесь на вакансию, и в разделе <a href="{% url 'jobs:my_applications' %}">«Мои отклики»</a> можно будет написать работодателю.{% endif %}
+            </p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

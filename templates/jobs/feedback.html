@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load crispy_forms_filters %}
+{% block title %}Обратная связь{% endblock %}
+{% block content %}
+<div class="container mt-4 prose">
+    <h1 class="h3">Обратная связь</h1>
+    <p class="text-body-secondary">Напишите, если нашли ошибку, подозрительную вакансию или у вас есть предложение.</p>
+    <form class="panel" method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button class="btn btn-primary" type="submit">Отправить сообщение</button>
+    </form>
+</div>
+{% endblock %}

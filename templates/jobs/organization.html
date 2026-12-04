@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load jobs_extras %}
+{% block title %}{{ organization_name }} — вакансии{% endblock %}
+{% block description %}{{ organization_name }}: открытые вакансии на сайте «{{ SITE_NAME }}».{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <p class="text-body-secondary mb-1">Работодатель</p>
+    <h1 class="h2 mb-3">{{ organization_name }}</h1>
+
+    {% with count=page_obj.paginator.count %}
+    <section class="panel org-summary" aria-label="Коротко об организации">
+        <div class="org-fact">
+            <div class="stat-value">{{ count }}</div>
+            <div class="stat-note">{{ count|ru_plural:"открытая вакансия,открытые вакансии,открытых вакансий" }}</div>
+        </div>
+        <div class="org-fact">
+            {% if summary.count %}
+                <div class="d-flex align-items-center gap-2">
+                    <span class="stat-value">{{ summary.average|floatformat:1 }}</span>
+                    {% include 'jobs/_rating.html' with stars=summary.stars value=summary.average prefix="Средняя оценка" %}
+                </div>
+                <div class="stat-note">
+                    <a href="{% url 'jobs:employer_reviews' organization.profile.slug %}">{{ summary.count }} {{ summary.count|ru_plural:"отзыв,отзыва,отзывов" }} соискателей</a>
+                </div>
+            {% else %}
+                <div class="stat-note">Отзывов пока нет. <a href="{% url 'jobs:employer_reviews' organization.profile.slug %}">Страница отзывов</a></div>
+            {% endif %}
+        </div>
+        <div class="org-fact">
+            <div class="stat-note">На сайте с {{ organization.date_joined|date:"E Y" }}</div>
+            {% if cities %}<div class="stat-note">{{ cities|length|ru_plural:"Город,Города,Города" }}: {{ cities|join:", " }}</div>{% endif %}
+        </div>
+    </section>
+
+    {% if is_owner %}
+        <p class="small text-body-secondary mt-2 mb-0">
+            Так вашу страницу видят соискатели: здесь только опубликованные вакансии.
+            Вакансии на проверке и в архиве — в разделе <a href="{% url 'jobs:my_vacancies' %}">«Мои вакансии»</a>.
+        </p>
+    {% endif %}
+
+    <section class="mt-4">
+        <h2 class="h4 mb-3">Открытые вакансии</h2>
+        {% for vacancy in page_obj %}
+            {% include 'jobs/_vacancy_row.html' %}
+        {% empty %}
+            <div class="panel"><p class="mb-0">Сейчас у этой организации нет открытых вакансий.</p></div>
+        {% endfor %}
+        {% include 'jobs/_pagination.html' %}
+    </section>
+    {% endwith %}
+</div>
+{% endblock %}

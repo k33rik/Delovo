@@ -1,0 +1,82 @@
+{# Нижняя панель на телефоне (до 768 px, кроме крупного текста — тогда работает обычное меню). Стили — .bottom-nav в site.css. #}
+{% with view=request.resolver_match.view_name %}
+<nav class="bottom-nav" aria-label="Быстрое меню">
+    <ul class="bottom-nav-list">
+        {% if not user.is_authenticated %}
+            <li>
+                <a class="bottom-nav-link{% if view == 'jobs:home' %} is-active{% endif %}"{% if view == 'jobs:home' %} aria-current="page"{% endif %} href="{% url 'jobs:home' %}">
+                    <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-house"></use></svg></span>
+                    <span class="bottom-nav-label">Главная</span>
+                </a>
+            </li>
+        {% endif %}
+        <li>
+            <a class="bottom-nav-link{% if view == 'jobs:vacancy_list' or view == 'jobs:vacancy_detail' %} is-active{% endif %}"{% if view == 'jobs:vacancy_list' %} aria-current="page"{% endif %} href="{% url 'jobs:vacancy_list' %}">
+                <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-search"></use></svg></span>
+                <span class="bottom-nav-label">Вакансии</span>
+            </a>
+        </li>
+        {% if is_organization %}
+            <li>
+                <a class="bottom-nav-link{% if view == 'jobs:my_vacancies' or view == 'jobs:stats' or view == 'jobs:vacancy_applications' %} is-active{% endif %}"{% if view == 'jobs:my_vacancies' %} aria-current="page"{% endif %} href="{% url 'jobs:my_vacancies' %}">
+                    <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-briefcase"></use></svg></span>
+                    <span class="bottom-nav-label">Мои вакансии</span>
+                </a>
+            </li>
+            <li>
+                <a class="bottom-nav-link{% if view == 'jobs:vacancy_create' %} is-active{% endif %}"{% if view == 'jobs:vacancy_create' %} aria-current="page"{% endif %} href="{% url 'jobs:vacancy_create' %}">
+                    <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-plus"></use></svg></span>
+                    <span class="bottom-nav-label">Разместить</span>
+                </a>
+            </li>
+        {% else %}
+            <li>
+                <a class="bottom-nav-link{% if view == 'jobs:job_match' %} is-active{% endif %}"{% if view == 'jobs:job_match' %} aria-current="page"{% endif %} href="{% url 'jobs:job_match' %}">
+                    <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-stars"></use></svg></span>
+                    <span class="bottom-nav-label">Подбор</span>
+                </a>
+            </li>
+            {% if user.is_authenticated %}
+                <li>
+                    <a class="bottom-nav-link{% if view == 'jobs:favorites' or view == 'jobs:favorites_compare' %} is-active{% endif %}"{% if view == 'jobs:favorites' %} aria-current="page"{% endif %} href="{% url 'jobs:favorites' %}">
+                        <span class="nav-icon-glyph">
+                            <svg aria-hidden="true"><use href="#i-heart"></use></svg>
+                            {% if favorite_ids %}<span class="badge match-badge nav-badge" aria-label="в избранном: {{ favorite_ids|length }}">{{ favorite_ids|length }}</span>{% endif %}
+                        </span>
+                        <span class="bottom-nav-label">Избранное</span>
+                    </a>
+                </li>
+            {% endif %}
+        {% endif %}
+        {% if user.is_authenticated %}
+            <li>
+                <a class="bottom-nav-link{% if view == 'jobs:conversations' or view == 'jobs:application_chat' %} is-active{% endif %}"{% if view == 'jobs:conversations' %} aria-current="page"{% endif %} href="{% url 'jobs:conversations' %}">
+                    <span class="nav-icon-glyph">
+                        <svg aria-hidden="true"><use href="#i-envelope"></use></svg>
+                        {% include '_unread_badge.html' %}
+                    </span>
+                    <span class="bottom-nav-label">Сообщения</span>
+                </a>
+            </li>
+            <li class="dropup">
+                <button class="bottom-nav-link{% if view == 'accounts:profile' or view == 'jobs:resume' or view == 'jobs:my_applications' or view == 'jobs:notifications' %} is-active{% endif %}"
+                        type="button" data-bs-toggle="dropdown" data-bs-offset="0,6" aria-expanded="false">
+                    <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-person"></use></svg></span>
+                    <span class="bottom-nav-label">Профиль</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><span class="dropdown-header">{{ user.get_full_name|default:user.username }}</span></li>
+                    {% include '_account_menu_items.html' %}
+                </ul>
+            </li>
+        {% else %}
+            <li>
+                <a class="bottom-nav-link{% if view == 'accounts:login' or view == 'accounts:register' %} is-active{% endif %}"{% if view == 'accounts:login' %} aria-current="page"{% endif %} href="{% url 'accounts:login' %}">
+                    <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-login"></use></svg></span>
+                    <span class="bottom-nav-label">Войти</span>
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endwith %}

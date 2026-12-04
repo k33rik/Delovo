@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Отклики на вакансию «{{ vacancy.title }}»{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1 class="h3">Отклики</h1>
+    <p><a href="{{ vacancy.get_absolute_url }}">{{ vacancy.title }}</a>, {{ vacancy.city }}</p>
+    {% for application in applications %}
+        <article class="panel mb-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                <div>
+                    <h2 class="h5 mb-1">{{ application.applicant.get_full_name|default:application.applicant.username }}</h2>
+                    <div class="meta">
+                        <span><a href="tel:{{ application.phone }}">{{ application.phone }}</a></span>{% if application.applicant.email %}<span><a href="mailto:{{ application.applicant.email }}">{{ application.applicant.email }}</a></span>{% endif %}
+                    </div>
+                    <div class="small text-body-secondary mt-1">{{ application.created_at|date:"j E Y, H:i" }}</div>
+                </div>
+                <div class="text-md-end">
+                    <span class="badge {{ application.status_css }}">{{ application.get_status_display }}</span>
+                    {% include 'jobs/_chat_link.html' %}
+                </div>
+            </div>
+            {% if application.cover_letter %}
+                <h3 class="h6 mt-3 mb-1">Сопроводительное письмо</h3>
+                <div class="vacancy-text">{{ application.cover_letter }}</div>
+            {% endif %}
+            {% if application.resume %}
+                {% if application.resume.is_active %}
+                    <div class="mt-3">{% include 'jobs/_resume_card.html' with resume=application.resume %}</div>
+                {% else %}
+                    <p class="small text-body-secondary mt-3 mb-0">Резюме приостановлено: соискатель сейчас не ищет работу.</p>
+                {% endif %}
+            {% endif %}
+            <form class="row g-2 align-items-center mt-3" method="post" action="{{ application.get_status_url }}">
+                {% csrf_token %}
+                <div class="col-auto">
+                    <label class="visually-hidden" for="status-{{ application.pk }}">Статус отклика</label>
+                    <select class="form-select" id="status-{{ application.pk }}" name="status">
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}"{% if value == application.status %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Сохранить статус</button></div>
+            </form>
+        </article>
+    {% empty %}
+        <div class="panel"><p class="mb-0">Откликов пока нет. Когда соискатели откликнутся, они появятся здесь.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

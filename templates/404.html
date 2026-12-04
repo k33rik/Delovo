@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+<div class="container py-5 prose">
+    <h1>Такой страницы нет</h1>
+    <p class="lead">Возможно, вакансию сняли с публикации или в адресе опечатка.</p>
+    <a class="btn btn-primary" href="{% url 'jobs:vacancy_list' %}">Смотреть вакансии</a>
+</div>
+{% endblock %}

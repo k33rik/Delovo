@@ -1,0 +1,1 @@
+{# Название компании из вакансии со ссылкой на страницу организации. Без перевода строки в конце, иначе перед запятой в .meta появится пробел. #}{% if vacancy.employer_url %}<a class="employer-link" href="{{ vacancy.employer_url }}">{{ vacancy.company_name }}</a>{% else %}{{ vacancy.company_name }}{% endif %}

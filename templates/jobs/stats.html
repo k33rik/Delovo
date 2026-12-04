@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load jobs_extras %}
+{% block title %}Статистика вакансий{% endblock %}
+{% block content %}
+{% with t=stats.totals %}
+<div class="container mt-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <h1 class="h2 mb-0">Статистика вакансий</h1>
+        <a href="{% url 'jobs:my_vacancies' %}">Мои вакансии</a>
+    </div>
+
+    {% if stats.vacancies %}
+        <div class="stat-tiles">
+            <div class="stat-tile">
+                <div class="stat-label">Вакансий</div>
+                <div class="stat-value">{{ t.vacancies }}</div>
+                <div class="stat-note">опубликовано {{ t.published }}{% if t.moderation %}, на проверке {{ t.moderation }}{% endif %}</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-label">Просмотры</div>
+                <div class="stat-value">{{ t.views }}</div>
+                <div class="stat-note">уникальные за всё время</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-label">В избранном</div>
+                <div class="stat-value">{{ t.favorites }}</div>
+                <div class="stat-note">соискатели отложили вакансию</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-label">Отклики</div>
+                <div class="stat-value">{{ t.applications }}</div>
+                <div class="stat-note">{% if t.new %}новых {{ t.new }}{% else %}новых нет{% endif %}</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-label">Приглашены</div>
+                <div class="stat-value">{{ t.invited }}</div>
+                <div class="stat-note">{{ t.invited_share }}% откликов, отказов {{ t.rejected }}</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-label">Просмотр → отклик</div>
+                <div class="stat-value">{{ t.conversion }}%</div>
+                <div class="stat-note">откликнулись из открывших вакансию</div>
+            </div>
+        </div>
+
+        <section class="section pt-4">
+            <div class="panel">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-1">
+                    <h2 class="h5 mb-0">Отклики за последние 30 дней</h2>
+                    <span class="small text-body-secondary">
+                        Всего {{ stats.days_total }} {{ stats.days_total|ru_plural:"отклик,отклика,откликов" }}{% if stats.peak %}, максимум за день — {{ stats.peak }}{% endif %}
+                    </span>
+                </div>
+                {% if stats.days_total %}
+                    <div class="bar-chart mt-3" role="img" aria-label="Отклики по дням за 30 дней, всего {{ stats.days_total }}">
+                        {% for day in stats.days %}
+                            <div class="bar-slot" tabindex="0">
+                                <div class="bar{% if not day.count %} is-empty{% endif %}" style="height: {% if day.count %}{{ day.height }}{% else %}0{% endif %}%"></div>
+                                <span class="bar-tip">{{ day.date|date:"j E" }}: {{ day.count }} {{ day.count|ru_plural:"отклик,отклика,откликов" }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="bar-axis small text-body-secondary">
+                        <span>{{ stats.days.0.date|date:"j E" }}</span>
+                        <span>{{ stats.days.14.date|date:"j E" }}</span>
+                        <span>сегодня</span>
+                    </div>
+                    <details class="mt-3 small">
+                        <summary>Показать таблицей</summary>
+                        <table class="table table-sm mt-2 mb-0">
+                            <thead><tr><th scope="col">День</th><th scope="col" class="text-end">Откликов</th></tr></thead>
+                            <tbody>
+                                {% for day in stats.days %}{% if day.count %}
+                                    <tr><td>{{ day.date|date:"j E Y" }}</td><td class="text-end">{{ day.count }}</td></tr>
+                                {% endif %}{% endfor %}
+                            </tbody>
+                        </table>
+                    </details>
+                {% else %}
+                    <p class="text-body-secondary mt-3 mb-0">За последние 30 дней откликов не было.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="section pt-4">
+            <h2 class="section-title">По вакансиям</h2>
+            <div class="table-responsive panel p-0">
+                <table class="table stats-table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Вакансия</th>
+                            <th scope="col">Статус</th>
+                            <th scope="col" class="text-end">Просмотры</th>
+                            <th scope="col" class="text-end">В избранном</th>
+                            <th scope="col" class="text-end">Отклики</th>
+                            <th scope="col" class="text-end">Новые</th>
+                            <th scope="col" class="text-end">Приглашены</th>
+                            <th scope="col" class="text-end">Отказы</th>
+                            <th scope="col" class="text-end">Просмотр → отклик</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vacancy in stats.vacancies %}
+                            <tr>
+                                <td>
+                                    <a href="{{ vacancy.get_absolute_url }}">{{ vacancy.title }}</a>
+                                    <div class="small text-body-secondary">{{ vacancy.city }}</div>
+                                </td>
+                                <td><span class="badge {{ vacancy.status_css }}">{{ vacancy.get_status_display }}</span></td>
+                                <td class="text-end">{{ vacancy.views_count }}</td>
+                                <td class="text-end">{{ vacancy.favorite_count }}</td>
+                                <td class="text-end">
+                                    {% if vacancy.application_count %}<a href="{% url 'jobs:vacancy_applications' vacancy.slug %}">{{ vacancy.application_count }}</a>{% else %}0{% endif %}
+                                </td>
+                                <td class="text-end">{{ vacancy.new_count }}</td>
+                                <td class="text-end">{{ vacancy.invited_count }}</td>
+                                <td class="text-end">{{ vacancy.rejected_count }}</td>
+                                <td class="text-end">{% if vacancy.views_count %}{{ vacancy.conversion }}%{% else %}—{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-body-secondary mt-2">
+                Просмотр считается один раз за посещение соискателя; ваши собственные просмотры и просмотры модераторов не учитываются.
+            </p>
+        </section>
+    {% else %}
+        <div class="panel">
+            <p>Статистика появится, когда вы разместите первую вакансию.</p>
+            <a class="btn btn-primary" href="{% url 'jobs:vacancy_create' %}">Разместить вакансию</a>
+        </div>
+    {% endif %}
+</div>
+{% endwith %}
+{% endblock %}

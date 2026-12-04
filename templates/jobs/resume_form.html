@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_filters %}
+{% block title %}Моё резюме{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 44rem;">
+    <h1 class="h3">Моё резюме</h1>
+    <p class="text-body-secondary">
+        Резюме можно приложить к любому отклику. Работодатель увидит его вместе с телефоном и сопроводительным письмом.
+        {% if resume %}Последнее изменение: {{ resume.updated_at|date:"j E Y, H:i" }}.{% endif %}
+    </p>
+    <form class="panel" method="post" action="{% url 'jobs:resume' %}">
+        {% csrf_token %}
+        <h2 class="h5">Кем хотите работать</h2>
+        {{ form.position|as_crispy_field }}
+        <div class="row g-3">
+            <div class="col-md-6">{{ form.category|as_crispy_field }}</div>
+            <div class="col-md-6">{{ form.city|as_crispy_field }}</div>
+            <div class="col-md-6">{{ form.salary_expected|as_crispy_field }}</div>
+            <div class="col-md-6">{{ form.experience|as_crispy_field }}</div>
+        </div>
+        {{ form.phone|as_crispy_field }}
+
+        <h2 class="h5 mt-3">Опыт и навыки</h2>
+        {{ form.skills|as_crispy_field }}
+        {{ form.work_history|as_crispy_field }}
+        {{ form.education|as_crispy_field }}
+        {{ form.about|as_crispy_field }}
+
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Сохранить резюме</button>
+            <a class="btn btn-link" href="{% url 'accounts:profile' %}">Вернуться в профиль</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/phone.js' %}?v={{ STATIC_VERSION }}"></script>{% endblock %}

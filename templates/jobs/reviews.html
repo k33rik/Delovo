@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load jobs_extras %}
+{% block title %}Отзывы о работодателе {{ organization_name }}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 52rem;">
+    <h1 class="h2 mb-2">Отзывы о работодателе</h1>
+    <p class="hero-lead mb-3"><a href="{% url 'jobs:organization' organization.profile.slug %}">{{ organization_name }}</a></p>
+
+    <section class="panel d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            {% if summary.count %}
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rating-value">{{ summary.average|floatformat:1 }}</span>
+                    {% include 'jobs/_rating.html' with stars=summary.stars value=summary.average prefix="Средняя оценка" %}
+                </div>
+                <div class="text-body-secondary small">
+                    {{ summary.count }} {{ summary.count|ru_plural:"отзыв,отзыва,отзывов" }} соискателей, которых приглашали на собеседование
+                </div>
+            {% else %}
+                <p class="mb-0">Отзывов пока нет.</p>
+            {% endif %}
+        </div>
+        {% if can_write %}
+            <a class="btn btn-primary flex-shrink-0" href="{% url 'jobs:review_edit' organization.profile.slug %}">Оставить отзыв</a>
+        {% elif my_review %}
+            <a class="btn btn-outline-primary flex-shrink-0" href="{% url 'jobs:review_edit' organization.profile.slug %}">Изменить мой отзыв</a>
+        {% endif %}
+    </section>
+    <p class="small text-body-secondary mt-2">
+        Отзыв может оставить только соискатель, которого эта организация пригласила на собеседование.
+    </p>
+
+    {% if vacancies %}
+        <h2 class="h5 mt-4">Вакансии организации</h2>
+        <ul class="list-unstyled d-flex flex-wrap gap-2">
+            {% for vacancy in vacancies %}<li><a class="btn btn-sm btn-outline-primary" href="{{ vacancy.get_absolute_url }}">{{ vacancy.title }}</a></li>{% endfor %}
+        </ul>
+        <p><a href="{% url 'jobs:organization' organization.profile.slug %}">Все вакансии организации</a></p>
+    {% endif %}
+
+    <h2 class="h5 mt-4">Все отзывы</h2>
+    {% for review in reviews %}
+        <article class="panel review mt-2" id="review-{{ review.pk }}">
+            <div class="d-flex flex-column flex-sm-row justify-content-between gap-1">
+                <div class="d-flex align-items-center gap-2">
+                    {% include 'jobs/_rating.html' with stars=review.rating value=review.rating %}
+                    <strong>{{ review.author.first_name|default:review.author.username }}</strong>
+                    {% if review.author_id == user.pk %}<span class="badge text-bg-secondary">Ваш отзыв</span>{% endif %}
+                </div>
+                <time class="small text-body-secondary" datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"j E Y" }}</time>
+            </div>
+            <p class="review-text mt-2 mb-0">{{ review.text }}</p>
+
+            {% if review.reply %}
+                <div class="review-reply mt-3">
+                    <div class="small text-body-secondary">Ответ организации, {{ review.replied_at|date:"j E Y" }}</div>
+                    <p class="review-text mb-0">{{ review.reply }}</p>
+                </div>
+            {% endif %}
+
+            {% if is_owner %}
+                <details class="mt-3"{% if not review.reply %} open{% endif %}>
+                    <summary class="small">{% if review.reply %}Изменить ответ{% else %}Ответить на отзыв{% endif %}</summary>
+                    <form method="post" action="{% url 'jobs:employer_reviews' organization.profile.slug %}" class="mt-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="review" value="{{ review.pk }}">
+                        <label class="visually-hidden" for="reply-{{ review.pk }}">Ответ на отзыв</label>
+                        <textarea class="form-control" id="reply-{{ review.pk }}" name="reply" rows="3" maxlength="3000" required>{{ review.reply }}</textarea>
+                        <button class="btn btn-sm btn-primary mt-2" type="submit">Опубликовать ответ</button>
+                    </form>
+                </details>
+            {% endif %}
+
+            {% if review.author_id == user.pk %}
+                <div class="d-flex gap-2 mt-3">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'jobs:review_edit' organization.profile.slug %}">Изменить</a>
+                    <form method="post" action="{% url 'jobs:review_delete' organization.profile.slug %}"
+                          onsubmit="return confirm('Удалить ваш отзыв?');">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                    </form>
+                </div>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p class="text-body-secondary">Здесь появятся отзывы соискателей.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+Django>=6.1,<6.2
+django-crispy-forms>=2.3
+crispy-bootstrap5>=2026.3
+channels>=4.3,<5
+daphne>=4.2,<5

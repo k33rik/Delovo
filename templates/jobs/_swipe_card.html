@@ -1,0 +1,30 @@
+{% with vacancy=item.vacancy %}
+<article class="swipe-card" data-card tabindex="-1" aria-label="{{ vacancy.title }}, {{ vacancy.company_name }}, {{ vacancy.city }}, {{ vacancy.salary_display }}"
+         data-favorite-url="{% url 'jobs:favorite_toggle' vacancy.slug %}">
+    <div class="swipe-stamp swipe-stamp-like" aria-hidden="true">В избранное</div>
+    <div class="swipe-stamp swipe-stamp-skip" aria-hidden="true">Пропустить</div>
+
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <a class="featured-category" href="{{ vacancy.category.get_absolute_url }}">{{ vacancy.category.title }}</a>
+        {% if item.percent is not None %}<span class="badge match-badge">Совпадение {{ item.percent }}%</span>{% endif %}
+    </div>
+    <h3 class="swipe-title"><a href="{{ vacancy.get_absolute_url }}" target="_blank" rel="noopener">{{ vacancy.title }}</a></h3>
+    <div class="meta"><span>{{ vacancy.company_name }}</span><span>{{ vacancy.city }}</span></div>
+    <div class="salary fs-5 mt-2">{{ vacancy.salary_display }}</div>
+    <div class="meta mt-1">
+        <span>{{ vacancy.get_employment_display }}</span><span>{{ vacancy.get_schedule_display|lower }}</span><span>{{ vacancy.get_experience_display|lower }}</span>
+    </div>
+    {% if item.reasons %}
+        <p class="small text-body-secondary mt-2 mb-0">Подходит: {{ item.reasons|join:", " }}</p>
+    {% endif %}
+    <div class="swipe-text mt-3">{{ vacancy.description|truncatechars:320 }}</div>
+
+    <div class="swipe-actions">
+        <button type="button" class="btn btn-outline-secondary" data-action="skip">✕ Пропустить</button>
+        <button type="button" class="btn btn-outline-primary favorite-btn{% if vacancy.pk in favorite_ids %} is-active{% endif %}" data-action="favorite">
+            {% if vacancy.pk in favorite_ids %}♥ В избранном{% else %}♡ В избранное{% endif %}
+        </button>
+        <a class="btn btn-primary" data-action="apply" href="{% url 'jobs:vacancy_apply' vacancy.slug %}" target="_blank" rel="noopener">Откликнуться</a>
+    </div>
+</article>
+{% endwith %}

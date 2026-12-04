@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load jobs_extras %}
+{% block title %}{{ SITE_TAGLINE }}{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-intro">
+        <div class="container">
+            <h1>Работа для каждого дела</h1>
+            <p class="hero-lead mt-3">
+                Вакансии от магазинов, заводов, больниц, школ, строек и офисов.
+                Сейчас на сайте {{ total }} {{ total|ru_plural:"вакансия,вакансии,вакансий" }}.
+            </p>
+            <p class="mt-3 mb-0">
+                Не знаете, с чего начать? <a href="{% url 'jobs:job_match' %}">Пройдите подбор работы</a>: несколько вопросов, и мы предложим подходящие вакансии.
+            </p>
+        </div>
+    </div>
+    <div class="search-band">
+        <div class="container">
+            <form class="row g-2" method="get" action="{% url 'jobs:vacancy_list' %}" role="search">
+                <div class="col-md-6">
+                    <label class="visually-hidden" for="home-q">Должность или ключевое слово</label>
+                    <input id="home-q" class="form-control" type="search" name="q" placeholder="Кем хотите работать?">
+                </div>
+                <div class="col-md-4">
+                    <label class="visually-hidden" for="home-city">Город</label>
+                    <input id="home-city" class="form-control" type="text" name="city" placeholder="Город">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-primary" type="submit">Найти работу</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% if featured %}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Может быть интересно</h2>
+        <div class="row g-3">
+            {% for vacancy in featured %}
+                <div class="col-md-4">
+                    <article class="featured-card h-100">
+                        <a class="featured-category" href="{{ vacancy.category.get_absolute_url }}">{{ vacancy.category.title }}</a>
+                        <h3><a href="{{ vacancy.get_absolute_url }}">{{ vacancy.title }}</a></h3>
+                        <div class="meta"><span>{% include 'jobs/_employer_name.html' %}</span><span>{{ vacancy.city }}</span></div>
+                        <div class="salary mt-auto pt-3">{{ vacancy.salary_display }}</div>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+                            <span class="small text-body-secondary">{{ vacancy.get_schedule_display }}</span>
+                            {% include 'jobs/_favorite_button.html' %}
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Сферы деятельности</h2>
+        {% if categories %}
+            <ul class="category-index">
+                {% for category in categories %}
+                    <li>
+                        <a href="{{ category.get_absolute_url }}" title="{{ category.description }}">
+                            <span class="category-name">{{ category.title }}</span>
+                            <span class="category-count">{{ category.vacancy_count }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-body-secondary">Сферы ещё не добавлены. Загрузите справочник командой <code>python manage.py loaddata categories</code>.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <h2 class="section-title">Новые вакансии</h2>
+            <a href="{% url 'jobs:vacancy_list' %}">Все вакансии</a>
+        </div>
+        {% for vacancy in latest %}
+            {% include 'jobs/_vacancy_row.html' %}
+        {% empty %}
+            <div class="panel">
+                <p class="mb-{% if can_post_vacancies %}3{% else %}0{% endif %}">Опубликованных вакансий пока нет.{% if can_post_vacancies %} Станьте первым работодателем на сайте.{% endif %}</p>
+                {% if can_post_vacancies %}<a class="btn btn-primary" href="{% url 'jobs:vacancy_create' %}">Разместить вакансию</a>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if can_post_vacancies %}
+<section class="section">
+    <div class="container">
+        <div class="panel employer-note d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h2 class="h4 mb-1">Ищете сотрудников?</h2>
+                <p class="mb-0 text-body-secondary">Организации размещают вакансии бесплатно. Отклики придут в личный кабинет.</p>
+            </div>
+            <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'jobs:vacancy_create' %}{% else %}{% url 'accounts:register' %}{% endif %}">
+                {% if user.is_authenticated %}Разместить вакансию{% else %}Зарегистрировать организацию{% endif %}
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

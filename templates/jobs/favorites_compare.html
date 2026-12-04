@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load jobs_extras %}
+{% block title %}Сравнение вакансий{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <a href="{% url 'jobs:favorites' %}">← Избранное</a>
+    <h1 class="h2 mt-2">Сравнение вакансий</h1>
+    <p class="hero-lead mb-4">{% with total=comparison.vacancies|length %}Мы сопоставили {{ total }} {{ total|ru_plural:"понравившуюся вам вакансию,понравившиеся вам вакансии,понравившихся вам вакансий" }}{% endwith %} и подсказываем, какая подходит лучше всего.</p>
+
+    <section class="panel best-pick mb-4">
+        <p class="text-body-secondary mb-1">Больше всего вам подходит</p>
+        <h2 class="h3 mb-1"><a href="{{ comparison.best.vacancy.get_absolute_url }}">{{ comparison.best.vacancy.title }}</a></h2>
+        <p class="meta mb-2"><span>{{ comparison.best.vacancy.company_name }}</span><span>{{ comparison.best.vacancy.city }}</span><span>{{ comparison.best.vacancy.salary_display }}</span></p>
+        {% if comparison.best.reasons %}
+            <p class="mb-0">Почему: {{ comparison.best.reasons|join:", " }}.</p>
+        {% endif %}
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <h2 class="section-title">Сравнительная таблица</h2>
+            <div class="table-responsive panel p-0">
+                <table class="table compare-table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="visually-hidden">Параметр</span></th>
+                            {% for vacancy in comparison.vacancies %}
+                                <th scope="col"><a href="{{ vacancy.get_absolute_url }}">{{ vacancy.title }}</a></th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in comparison.rows %}
+                            <tr>
+                                <th scope="row">{{ row.label }}</th>
+                                {% for cell in row.cells %}
+                                    <td class="{% if cell.best %}cmp-best{% elif cell.common %}cmp-common{% endif %}">
+                                        {{ cell.text }}{% if cell.best %} <span class="visually-hidden">(лучшее значение)</span>{% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-body-secondary mt-2">
+                <span class="legend cmp-best">лучшее значение</span>
+                <span class="legend cmp-common">совпадает у большинства выбранных</span>
+            </p>
+        </div>
+
+        <aside class="col-lg-4">
+            <h2 class="section-title">Выводы</h2>
+            <div class="panel">
+                <ul class="insights mb-3">
+                    {% for insight in comparison.insights %}<li>{{ insight }}</li>{% endfor %}
+                </ul>
+                <p class="small text-body-secondary">
+                    Оценка соответствия складывается из зарплаты (до 40 баллов), совпадения со сферой, графиком и занятостью,
+                    которые встречаются в выбранных чаще всего (до 40), и требований к опыту (до 20).
+                </p>
+                <a class="btn btn-primary w-100" href="{{ comparison.similar_url }}">Подобрать похожие вакансии</a>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

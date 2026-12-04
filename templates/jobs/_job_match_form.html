@@ -1,0 +1,66 @@
+<form class="quiz" method="get" action="{% url 'jobs:job_match' %}" data-quiz novalidate>
+    <div class="quiz-progress mb-3" data-quiz-progress hidden>
+        <div class="d-flex justify-content-between small text-body-secondary mb-1">
+            <span>Вопрос <span data-quiz-current>1</span> из <span data-quiz-total></span></span>
+            <span>Любой вопрос можно пропустить</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Пройдено вопросов">
+            <div class="progress-bar" data-quiz-bar></div>
+        </div>
+    </div>
+
+    <fieldset class="quiz-step panel" data-step>
+        <legend class="h4">{{ form.interests.label }}</legend>
+        <p class="text-body-secondary">Отметьте всё, что вам по душе: по ответам подберём подходящие сферы.</p>
+        {% include 'jobs/_quiz_options.html' with field=form.interests %}
+    </fieldset>
+
+    <fieldset class="quiz-step panel" data-step>
+        <legend class="h4">{{ form.categories.label }}</legend>
+        <p class="text-body-secondary">Если не знаете, пропустите этот вопрос.</p>
+        {% include 'jobs/_quiz_options.html' with field=form.categories %}
+    </fieldset>
+
+    <fieldset class="quiz-step panel" data-step>
+        <legend class="h4">{{ form.experience.label }}</legend>
+        <p class="text-body-secondary">Покажем вакансии, где требуется столько же опыта или меньше.</p>
+        {% include 'jobs/_quiz_options.html' with field=form.experience %}
+    </fieldset>
+
+    <fieldset class="quiz-step panel" data-step>
+        <legend class="h4"><label for="{{ form.salary.id_for_label }}">{{ form.salary.label }}</label></legend>
+        <p class="text-body-secondary">Укажите сумму, меньше которой работать не готовы. Оставьте пустым, если не важно.</p>
+        <input type="number" name="{{ form.salary.html_name }}" id="{{ form.salary.id_for_label }}"
+               class="form-control quiz-input{% if form.salary.errors %} is-invalid{% endif %}"
+               min="0" step="1000" placeholder="Например, 50000" value="{{ form.salary.value|default_if_none:'' }}">
+        {% for error in form.salary.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </fieldset>
+
+    <fieldset class="quiz-step panel" data-step>
+        <legend class="h4">Какие условия работы вам подходят?</legend>
+        <p class="text-body-secondary">Можно выбрать несколько вариантов или ничего, если не важно.</p>
+        <h3 class="h6 mt-3">{{ form.employment.label }}</h3>
+        {% include 'jobs/_quiz_options.html' with field=form.employment %}
+        <h3 class="h6 mt-4">{{ form.schedule.label }}</h3>
+        {% include 'jobs/_quiz_options.html' with field=form.schedule %}
+    </fieldset>
+
+    <fieldset class="quiz-step panel" data-step>
+        <legend class="h4"><label for="{{ form.city.id_for_label }}">{{ form.city.label }}</label></legend>
+        <p class="text-body-secondary">Оставьте пустым, чтобы искать по всей стране.</p>
+        <input type="text" name="{{ form.city.html_name }}" id="{{ form.city.id_for_label }}"
+               class="form-control quiz-input{% if form.city.errors %} is-invalid{% endif %}"
+               maxlength="100" placeholder="Например, Казань" value="{{ form.city.value|default_if_none:'' }}">
+        {% for error in form.city.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        <label class="quiz-option mt-3">
+            <input type="checkbox" name="{{ form.remote_ok.html_name }}" id="{{ form.remote_ok.id_for_label }}"{% if form.remote_ok.value %} checked{% endif %}>
+            <span>{{ form.remote_ok.label }} из любого города</span>
+        </label>
+    </fieldset>
+
+    <div class="quiz-nav d-flex gap-2 mt-3">
+        <button type="button" class="btn btn-outline-primary" data-quiz-prev hidden>Назад</button>
+        <button type="button" class="btn btn-primary" data-quiz-next hidden>Далее</button>
+        <button type="submit" class="btn btn-primary" data-quiz-submit>Подобрать вакансии</button>
+    </div>
+</form>

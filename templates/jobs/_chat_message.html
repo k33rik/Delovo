@@ -1,0 +1,8 @@
+{# Одно сообщение переписки: на странице и в живом обновлении по вебсокету (jobs/live.py). #}
+<article class="chat-message {% if is_mine %}is-mine{% else %}is-theirs{% endif %}" id="m{{ message.pk }}">
+    <div class="chat-meta">
+        {% if is_mine %}Вы{% else %}{{ partner_name }}{% endif %}, {{ message.created_at|date:"j E, H:i" }}
+        {% if is_mine %}<span class="chat-read"{% if not message.is_read %} hidden{% endif %}>· прочитано</span>{% endif %}
+    </div>
+    <div class="chat-text">{{ message.text }}</div>
+</article>

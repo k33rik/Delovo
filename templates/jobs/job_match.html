@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static jobs_extras %}
+{% block title %}Подбор работы{% endblock %}
+{% block description %}Ответьте на несколько вопросов, и {{ SITE_NAME }} подберёт вакансии под ваши интересы, опыт и условия.{% endblock %}
+{% block content %}
+<div class="container mt-4 quiz-page">
+    <h1 class="h2">Подбор работы</h1>
+    <p class="hero-lead mb-4">
+        Ответьте на несколько вопросов: о том, что вам нравится делать, об опыте, зарплате и удобных условиях.
+        Мы подберём подходящие вакансии.
+    </p>
+
+    {% if result %}
+        <section class="mb-4">
+            <h2 class="section-title">Подходящие вакансии</h2>
+            {% if result.categories %}
+                <p class="mb-2 text-body-secondary">Сферы по вашим ответам:</p>
+                <ul class="list-unstyled d-flex flex-wrap gap-2 mb-3">
+                    {% for category in result.categories %}
+                        <li><a class="btn btn-sm btn-outline-primary" href="{{ category.get_absolute_url }}">{{ category.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <p class="text-body-secondary">
+                Найдено {{ result.total }} {{ result.total|ru_plural:"вакансия,вакансии,вакансий" }}{% if result.total > result.items|length %}, показаны {{ result.items|length }} самых подходящих{% endif %}.
+            </p>
+            {% if result.items %}
+                <div class="swipe" data-swipe data-favorites-url="{% url 'jobs:favorites' %}">
+                    {% csrf_token %}
+                    <div class="swipe-status" data-swipe-status hidden aria-live="polite" aria-atomic="true">
+                        <span>Вакансия <span data-swipe-current>1</span> из {{ result.items|length }}</span>
+                        <span>← пропустить · в избранное →</span>
+                    </div>
+                    <div class="swipe-deck" data-deck>
+                        {% for item in result.items %}{% include 'jobs/_swipe_card.html' %}{% endfor %}
+                    </div>
+                </div>
+
+                {# Окно закрывается кликом вне него или клавишей Esc. #}
+                <div class="modal fade" id="swipe-done" tabindex="-1" aria-labelledby="swipe-done-title" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title h4" id="swipe-done-title">Вы просмотрели все вакансии</h2>
+                            </div>
+                            <div class="modal-body">
+                                <ul class="list-unstyled mb-0 swipe-summary">
+                                    <li>Добавлено в избранное: <strong data-stat="favorite">0</strong></li>
+                                    <li>Откликов: <strong data-stat="apply">0</strong></li>
+                                    <li>Пропущено: <strong data-stat="skip">0</strong></li>
+                                </ul>
+                                <p class="mt-3 mb-0" data-favorites-hint hidden>
+                                    Сравнить понравившиеся вакансии можно в разделе <a href="{% url 'jobs:favorites' %}">«Избранное»</a>.
+                                </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-primary" data-edit-answers>Изменить ответы</button>
+                                <a class="btn btn-primary" href="{% url 'jobs:job_match' %}">Пройти заново</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="panel">
+                    <p class="mb-2">По вашим ответам вакансий пока нет.</p>
+                    <p class="mb-0 text-body-secondary">
+                        Попробуйте снизить желаемую зарплату, отметить больше вариантов графика и занятости
+                        или убрать город. Можно также посмотреть <a href="{% url 'jobs:vacancy_list' %}">все вакансии</a>.
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+
+        {# Опросник с текущими ответами: при карточках открывается кнопкой «Изменить ответы» в окне. #}
+        <section id="quiz-edit"{% if result.items %} hidden{% endif %}>
+            <h2 class="section-title">Изменить ответы</h2>
+            {% include 'jobs/_job_match_form.html' %}
+        </section>
+    {% else %}
+        {% include 'jobs/_job_match_form.html' %}
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/quiz.js' %}?v={{ STATIC_VERSION }}"></script>
+<script src="{% static 'js/swipe.js' %}?v={{ STATIC_VERSION }}"></script>
+{% endblock %}

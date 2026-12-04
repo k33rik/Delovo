@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Только для организаций{% endblock %}
+{% block content %}
+<div class="container mt-4 prose">
+    <h1 class="h2">Размещать вакансии могут только организации</h1>
+    <div class="panel mt-3">
+        <p>
+            Ваша учётная запись зарегистрирована как учётная запись соискателя. С ней можно искать работу,
+            проходить подбор, добавлять вакансии в избранное и откликаться.
+        </p>
+        <p class="mb-3">
+            Чтобы публиковать вакансии, зарегистрируйте отдельную учётную запись организации: понадобятся название и ИНН.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" href="{% url 'jobs:vacancy_list' %}">Искать работу</a>
+            <a class="btn btn-outline-primary" href="{% url 'jobs:feedback' %}">Написать администрации</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

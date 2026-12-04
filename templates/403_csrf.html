@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Страница устарела{% endblock %}
+{% block content %}
+<div class="container mt-5 prose">
+    <h1 class="h2">Страница устарела</h1>
+    <div class="panel mt-3">
+        <p>
+            Форма была открыта до того, как вы вошли на сайт, вышли из него или сменили учётную запись,
+            поэтому мы не приняли её — это защита от подделки запросов. Данные не отправлены.
+        </p>
+        <p class="text-body-secondary">
+            Вернитесь на предыдущую страницу, обновите её и отправьте форму ещё раз.
+            Если ошибка повторяется, проверьте, что в браузере разрешены файлы cookie для этого сайта.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" href="{{ back_url }}">Вернуться и повторить</a>
+            <a class="btn btn-outline-primary" href="{% url 'jobs:home' %}">На главную</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

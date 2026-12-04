@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load crispy_forms_filters %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 34rem;">
+    <h1 class="h3">Профиль</h1>
+    <p class="text-body-secondary">
+        Имя пользователя: {{ user.username }}.
+        Тип учётной записи: <strong>{% if is_organization %}организация{% else %}соискатель{% endif %}</strong>.
+        {% if is_organization %}
+            Название организации увидят соискатели в ваших вакансиях.
+        {% else %}
+            Имя и почту увидит работодатель, когда вы откликнетесь.
+        {% endif %}
+    </p>
+    <form class="panel" method="post" action="{% url 'accounts:profile' %}">
+        {% csrf_token %}
+        {% if organization_form %}
+            <h2 class="h5">Организация</h2>
+            {{ organization_form|crispy }}
+            <h2 class="h5 mt-3">Контактное лицо</h2>
+        {% endif %}
+        {{ form|crispy }}
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+    </form>
+    {% if not is_organization %}
+        <div class="panel mt-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <div>
+                <h2 class="h5 mb-1">
+                    Резюме
+                    {% if user.resume and not user.resume.is_active %}<span class="badge text-bg-secondary align-middle ms-1">Приостановлено</span>{% endif %}
+                </h2>
+                <p class="mb-0 small text-body-secondary">
+                    {% if user.resume %}
+                        «{{ user.resume.position }}», обновлено {{ user.resume.updated_at|date:"j E Y" }}.
+                        {% if user.resume.is_active %}Работодатели видят его в откликах.{% else %}Вы временно не ищете работу: работодатели его не видят.{% endif %}
+                    {% else %}
+                        Пока не заполнено: прикладывайте его к откликам
+                    {% endif %}
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                {% if user.resume %}
+                    <form method="post" action="{% url 'jobs:resume_toggle' %}">
+                        {% csrf_token %}
+                        <button class="btn {% if user.resume.is_active %}btn-outline-secondary{% else %}btn-primary{% endif %}" type="submit">
+                            {% if user.resume.is_active %}Приостановить{% else %}Возобновить{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+                <a class="btn btn-outline-primary" href="{% url 'jobs:resume' %}">{% if user.resume %}Изменить{% else %}Заполнить{% endif %}</a>
+            </div>
+        </div>
+    {% endif %}
+    <div class="panel mt-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <div>
+            <h2 class="h5 mb-1">Пароль</h2>
+            <p class="mb-0 small text-body-secondary">Перед сменой попросим ввести текущий пароль</p>
+        </div>
+        <a class="btn btn-outline-primary" href="{% url 'accounts:password_change' %}">Сменить пароль</a>
+    </div>
+    <fieldset class="panel mt-3">
+        <legend class="h5 mb-1">Оформление</legend>
+        <p class="small text-body-secondary">Тема сохраняется в этом браузере.</p>
+        <div class="theme-choice" role="radiogroup" data-theme-choice>
+            <label class="quiz-option"><input type="radio" name="theme" value="system"><span>Как в системе</span></label>
+            <label class="quiz-option"><input type="radio" name="theme" value="light"><span>Светлая</span></label>
+            <label class="quiz-option"><input type="radio" name="theme" value="dark"><span>Тёмная</span></label>
+        </div>
+    </fieldset>
+    {% if not is_organization %}
+        <p class="small text-body-secondary mt-3">
+            Размещать вакансии могут только организации. Если вы представляете организацию,
+            зарегистрируйте для неё отдельную учётную запись.
+        </p>
+    {% endif %}
+    {% if not user.is_staff %}
+        <div class="panel danger-zone mt-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <div>
+                <h2 class="h5 mb-1">Удаление учётной записи</h2>
+                <p class="mb-0 small text-body-secondary">Если сайт вам больше не нужен. Удаление необратимо и подтверждается кодом из письма.</p>
+            </div>
+            <a class="btn btn-outline-danger flex-shrink-0" href="{% url 'accounts:account_delete' %}">Удалить учётную запись</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

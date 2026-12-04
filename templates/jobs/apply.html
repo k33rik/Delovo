@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_filters %}
+{% block title %}Отклик на вакансию «{{ vacancy.title }}»{% endblock %}
+{% block content %}
+<div class="container mt-4 prose">
+    <h1 class="h3">Отклик на вакансию</h1>
+    <p><a href="{{ vacancy.get_absolute_url }}">{{ vacancy.title }}</a>, {{ vacancy.company_name }}, {{ vacancy.city }}</p>
+    {% if resume and not resume.is_active %}
+        <div class="alert alert-info">
+            Ваше резюме приостановлено, поэтому приложить его нельзя.
+            Возобновить его можно в <a href="{% url 'accounts:profile' %}">профиле</a>.
+        </div>
+    {% elif not resume %}
+        <div class="alert alert-info">
+            У вас ещё нет резюме. <a href="{% url 'jobs:resume' %}">Заполните его</a>, и в следующий раз
+            приложить его к отклику можно будет одной галочкой. Сейчас можно откликнуться с сопроводительным письмом.
+        </div>
+    {% endif %}
+    <form class="panel" method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <p class="small text-body-secondary">Вместе с откликом работодатель получит ваше имя и почту из профиля: {{ user.email|default:"почта не указана" }}.</p>
+        <button class="btn btn-primary" type="submit">Отправить отклик</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/phone.js' %}?v={{ STATIC_VERSION }}"></script>{% endblock %}

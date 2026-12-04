@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load crispy_forms_filters jobs_extras %}
+{% block title %}Вакансии{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1 class="h2 mb-4">Вакансии</h1>
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <h2 class="visually-hidden">Фильтры</h2>
+            <form class="panel" method="get" action="{% url 'jobs:vacancy_list' %}">
+                {{ form.q|as_crispy_field }}
+                {{ form.city|as_crispy_field }}
+                {# На телефоне и планшете остальные фильтры свёрнуты, на компьютере видны всегда. #}
+                {% with count=form.more_filters_count open=form.more_filters_have_errors %}
+                    <button class="btn btn-outline-primary w-100 mb-3 d-lg-none filters-toggle{% if not open %} collapsed{% endif %}" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#more-filters" aria-controls="more-filters" aria-expanded="{{ open|yesno:'true,false' }}">
+                        Ещё фильтры{% if count %} <span class="badge match-badge ms-1 me-0">{{ count }}</span><span class="visually-hidden"> выбрано</span>{% endif %}
+                    </button>
+                    <div class="collapse d-lg-block{% if open %} show{% endif %}" id="more-filters">
+                        {% for field in form.more_fields %}{{ field|as_crispy_field }}{% endfor %}
+                    </div>
+                {% endwith %}
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" type="submit">Показать вакансии</button>
+                    <a class="btn btn-link" href="{% url 'jobs:vacancy_list' %}">Сбросить фильтры</a>
+                </div>
+            </form>
+        </aside>
+        <div class="col-lg-9">
+            <h2 class="visually-hidden">Найденные вакансии</h2>
+            <p class="text-body-secondary">
+                Найдено {{ page_obj.paginator.count }} {{ page_obj.paginator.count|ru_plural:"вакансия,вакансии,вакансий" }}{% if city_priority %}.
+                Сначала — в городе {{ city_priority }}
+                (<button class="btn btn-link p-0 align-baseline" type="button" data-bs-toggle="modal" data-bs-target="#city-modal">изменить</button>){% endif %}
+            </p>
+            {% for vacancy in page_obj %}
+                {% include 'jobs/_vacancy_row.html' %}
+            {% empty %}
+                <div class="panel">
+                    <p class="mb-0">По этим условиям вакансий нет. Попробуйте убрать часть фильтров или поискать в соседнем городе.</p>
+                </div>
+            {% endfor %}
+            {% include 'jobs/_pagination.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

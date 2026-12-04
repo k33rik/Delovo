@@ -1,0 +1,17 @@
+{% if page_obj.has_other_pages %}
+<nav class="mt-4" aria-label="Страницы списка">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Назад</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Назад</span></li>
+        {% endif %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Дальше</a></li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Дальше</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

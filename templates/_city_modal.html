@@ -1,0 +1,41 @@
+{% load jobs_extras %}
+{# Выбор города из шапки (base.html). Закрывается кликом вне окна, Esc или «Отмена». #}
+<div class="modal fade" id="city-modal" tabindex="-1" aria-labelledby="city-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="{% url 'accounts:city' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="city-modal-title">Ваш город</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="city-input">Город</label>
+                {# Раскрывающийся список с поиском по началу названия — static/js/city.js; без JS — обычное поле. #}
+                <div class="city-combobox">
+                    <input class="form-control" id="city-input" type="text" name="city" value="{{ user_city }}"
+                           maxlength="100" autocomplete="off" placeholder="Например, Казань"
+                           aria-describedby="city-help">
+                    <ul class="city-listbox" id="city-listbox" role="listbox" aria-label="Города" hidden></ul>
+                </div>
+                {% city_options as options %}{{ options|json_script:"city-options-data" }}
+                <div class="form-text" id="city-help">Вакансии этого города будут первыми в списке, на главной и в подборе работы. Остальные города тоже останутся в выдаче.</div>
+            </div>
+            <div class="modal-footer">
+                {# Сброс — кнопка другой формы: иначе Enter в поле срабатывал бы по ней как по первой кнопке. #}
+                {% if user_city %}
+                    <button class="btn btn-link me-auto" type="submit" form="city-reset-form">Сбросить город</button>
+                {% endif %}
+                <button class="btn btn-outline-primary" type="button" data-bs-dismiss="modal">Отмена</button>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+        {% if user_city %}
+            <form id="city-reset-form" method="post" action="{% url 'accounts:city' %}" hidden>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <input type="hidden" name="reset" value="1">
+            </form>
+        {% endif %}
+    </div>
+</div>

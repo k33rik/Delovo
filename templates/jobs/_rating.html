@@ -1,0 +1,2 @@
+{# Звёзды оценки. Параметры: stars (целое 0–5), value (число для диктора), prefix («Оценка» / «Средняя оценка»). #}
+<span class="rating" role="img" aria-label="{{ prefix|default:'Оценка' }} {{ value|floatformat:'-1' }} из 5"><span class="rating-stars" aria-hidden="true">{% for i in "12345" %}<span class="{% if forloop.counter <= stars %}is-on{% endif %}">★</span>{% endfor %}</span></span>

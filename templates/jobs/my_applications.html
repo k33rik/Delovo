@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Мои отклики{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1 class="h2 mb-3">Мои отклики</h1>
+    <h2 class="visually-hidden">Список откликов</h2>
+    {% for application in applications %}
+        <article class="vacancy-row">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                <div>
+                    <h3>
+                        {% if application.vacancy.is_published %}
+                            <a href="{{ application.vacancy.get_absolute_url }}">{{ application.vacancy.title }}</a>
+                        {% else %}
+                            {{ application.vacancy.title }} <span class="small text-body-secondary">(снята с публикации)</span>
+                        {% endif %}
+                    </h3>
+                    <div class="meta"><span>{% include 'jobs/_employer_name.html' with vacancy=application.vacancy %}</span><span>{{ application.vacancy.city }}</span></div>
+                    <div class="small text-body-secondary mt-1">Отправлен {{ application.created_at|date:"j E Y" }}</div>
+                </div>
+                <div class="text-md-end">
+                    <span class="badge {{ application.status_css }}">{{ application.get_status_display }}</span>
+                    {% include 'jobs/_chat_link.html' %}
+                    {% if application.status == invited and application.vacancy.owner_id %}
+                        <div class="mt-2">
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'jobs:review_edit' application.vacancy.owner.profile.slug %}">
+                                {% if application.vacancy.owner_id in reviewed_ids %}Изменить отзыв{% else %}Оставить отзыв о работодателе{% endif %}
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="panel">
+            <p>Вы ещё не откликались на вакансии.</p>
+            <a class="btn btn-primary" href="{% url 'jobs:vacancy_list' %}">Найти работу</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

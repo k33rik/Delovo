@@ -1,0 +1,31 @@
+<article class="vacancy-row">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div>
+            <h3><a href="{{ vacancy.get_absolute_url }}">{{ vacancy.title }}</a></h3>
+            <div class="meta"><span>{% include 'jobs/_employer_name.html' %}</span><span>{{ vacancy.city }}</span></div>
+        </div>
+        <div class="text-md-end">
+            <div class="salary">{{ vacancy.salary_display }}</div>
+            <div class="mt-2">
+                {% if favorite_remove %}
+                    <form method="post" action="{% url 'jobs:favorites_remove' %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="vacancy" value="{{ vacancy.slug }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">✕ Удалить из избранного</button>
+                    </form>
+                {% else %}
+                    {% include 'jobs/_favorite_button.html' %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="meta mt-2">
+        <span>{{ vacancy.get_employment_display }}</span><span>{{ vacancy.get_schedule_display|lower }}</span><span>{{ vacancy.get_experience_display|lower }}</span>
+    </div>
+    {% if match %}
+        <div class="match-line mt-2">
+            {% if match.percent is not None %}<span class="badge match-badge">Совпадение {{ match.percent }}%</span>{% endif %}
+            {% if match.reasons %}<span class="small text-body-secondary">Подходит: {{ match.reasons|join:", " }}</span>{% endif %}
+        </div>
+    {% endif %}
+</article>

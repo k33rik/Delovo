@@ -1,0 +1,232 @@
+[
+  {
+    "model": "jobs.category",
+    "pk": 1,
+    "fields": {
+      "title": "Продажи и обслуживание клиентов",
+      "slug": "prodazhi-i-obsluzhivanie-klientov",
+      "description": "Продавцы, менеджеры по продажам, операторы",
+      "order": 10
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 2,
+    "fields": {
+      "title": "Розничная торговля",
+      "slug": "roznichnaya-torgovlya",
+      "description": "Магазины, кассиры, мерчандайзеры",
+      "order": 20
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 3,
+    "fields": {
+      "title": "Склад и логистика",
+      "slug": "sklad-i-logistika",
+      "description": "Кладовщики, комплектовщики, логисты",
+      "order": 30
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 4,
+    "fields": {
+      "title": "Транспорт и водители",
+      "slug": "transport-i-voditeli",
+      "description": "Водители, курьеры, экспедиторы",
+      "order": 40
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 5,
+    "fields": {
+      "title": "Строительство и ремонт",
+      "slug": "stroitelstvo-i-remont",
+      "description": "Рабочие, прорабы, инженеры, отделочники",
+      "order": 50
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 6,
+    "fields": {
+      "title": "Производство",
+      "slug": "proizvodstvo",
+      "description": "Операторы станков, сборщики, технологи",
+      "order": 60
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 7,
+    "fields": {
+      "title": "Медицина и фармацевтика",
+      "slug": "meditsina-i-farmatsevtika",
+      "description": "Врачи, медсёстры, провизоры",
+      "order": 70
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 8,
+    "fields": {
+      "title": "Образование и наука",
+      "slug": "obrazovanie-i-nauka",
+      "description": "Учителя, воспитатели, преподаватели",
+      "order": 80
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 9,
+    "fields": {
+      "title": "Бухгалтерия и финансы",
+      "slug": "bukhgalteriya-i-finansy",
+      "description": "Бухгалтеры, экономисты, кассиры",
+      "order": 90
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 10,
+    "fields": {
+      "title": "Офис и делопроизводство",
+      "slug": "ofis-i-deloproizvodstvo",
+      "description": "Администраторы, секретари, офис-менеджеры",
+      "order": 100
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 11,
+    "fields": {
+      "title": "Информационные технологии",
+      "slug": "informatsionnye-tekhnologii",
+      "description": "Программисты, системные администраторы, тестировщики",
+      "order": 110
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 12,
+    "fields": {
+      "title": "Маркетинг и реклама",
+      "slug": "marketing-i-reklama",
+      "description": "Маркетологи, дизайнеры, копирайтеры",
+      "order": 120
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 13,
+    "fields": {
+      "title": "Общепит и гостиницы",
+      "slug": "obshchepit-i-gostinitsy",
+      "description": "Повара, официанты, бариста, горничные",
+      "order": 130
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 14,
+    "fields": {
+      "title": "Красота и спорт",
+      "slug": "krasota-i-sport",
+      "description": "Парикмахеры, мастера маникюра, тренеры",
+      "order": 140
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 15,
+    "fields": {
+      "title": "Охрана и безопасность",
+      "slug": "okhrana-i-bezopasnost",
+      "description": "Охранники, инспекторы, контролёры",
+      "order": 150
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 16,
+    "fields": {
+      "title": "Сельское хозяйство",
+      "slug": "selskoe-khozyaystvo",
+      "description": "Агрономы, ветеринары, механизаторы",
+      "order": 160
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 17,
+    "fields": {
+      "title": "Юриспруденция",
+      "slug": "yurisprudentsiya",
+      "description": "Юристы, нотариусы, помощники юристов",
+      "order": 170
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 18,
+    "fields": {
+      "title": "Управление персоналом",
+      "slug": "upravlenie-personalom",
+      "description": "Кадровики, рекрутеры, специалисты по обучению",
+      "order": 180
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 19,
+    "fields": {
+      "title": "Жилищно-коммунальное хозяйство",
+      "slug": "zhilishchno-kommunalnoe-khozyaystvo",
+      "description": "Электрики, сантехники, дворники",
+      "order": 190
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 20,
+    "fields": {
+      "title": "Домашний персонал",
+      "slug": "domashniy-personal",
+      "description": "Няни, сиделки, домработницы",
+      "order": 200
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 21,
+    "fields": {
+      "title": "Культура, искусство и медиа",
+      "slug": "kultura-iskusstvo-i-media",
+      "description": "Журналисты, фотографы, артисты",
+      "order": 210
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 22,
+    "fields": {
+      "title": "Госслужба и некоммерческие организации",
+      "slug": "gossluzhba-i-nekommercheskie-organizatsii",
+      "description": "Государственные и социальные учреждения",
+      "order": 220
+    }
+  },
+  {
+    "model": "jobs.category",
+    "pk": 23,
+    "fields": {
+      "title": "Другие сферы",
+      "slug": "drugie-sfery",
+      "description": "Вакансии, которые не подошли к другим разделам",
+      "order": 990
+    }
+  }
+]

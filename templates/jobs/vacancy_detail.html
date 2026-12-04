@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}{{ vacancy.title }} в {{ vacancy.city }}{% endblock %}
+{% block description %}{{ vacancy.title }}, {{ vacancy.company_name }}, {{ vacancy.city }}. {{ vacancy.salary_display }}.{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="Навигация">
+        <a href="{{ vacancy.category.get_absolute_url }}">{{ vacancy.category.title }}</a>
+    </nav>
+
+    {% if is_owner and not vacancy.is_published %}
+        <div class="alert alert-warning mt-3">
+            Статус: <strong>{{ vacancy.get_status_display|lower }}</strong>. Соискатели не видят эту вакансию, пока её не опубликует модератор.
+            {% if vacancy.moderator_comment %}<div class="mt-2">Комментарий модератора: {{ vacancy.moderator_comment }}</div>{% endif %}
+        </div>
+    {% endif %}
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <h1 class="h2">{{ vacancy.title }}</h1>
+            <p class="salary fs-4 mb-1">{{ vacancy.salary_display }}</p>
+            <p class="meta"><span>{% include 'jobs/_employer_name.html' %}</span><span>{{ vacancy.city }}</span></p>
+            {% include 'jobs/_favorite_button.html' %}
+
+            <dl class="row mt-4">
+                <dt class="col-sm-4">Занятость</dt><dd class="col-sm-8">{{ vacancy.get_employment_display }}</dd>
+                <dt class="col-sm-4">График</dt><dd class="col-sm-8">{{ vacancy.get_schedule_display }}</dd>
+                <dt class="col-sm-4">Опыт работы</dt><dd class="col-sm-8">{{ vacancy.get_experience_display }}</dd>
+                <dt class="col-sm-4">Опубликована</dt><dd class="col-sm-8">{{ vacancy.created_at|date:"j E Y" }}</dd>
+            </dl>
+
+            <h2 class="h4 mt-4">Описание</h2>
+            <div class="vacancy-text">{{ vacancy.description }}</div>
+
+            {# Телефон и планшет: пока читают описание, кнопка прилипает к низу экрана (position: sticky). #}
+            {% if not is_owner and not application %}
+                <div class="apply-bar d-lg-none">
+                    <span class="apply-bar-salary">{{ vacancy.salary_display }}</span>
+                    {% if user.is_authenticated %}
+                        <a class="btn btn-primary" href="{% url 'jobs:vacancy_apply' vacancy.slug %}">Откликнуться</a>
+                    {% else %}
+                        <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={% url 'jobs:vacancy_apply' vacancy.slug %}">Откликнуться</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="panel">
+                {% if is_owner %}
+                    <h2 class="h5">Ваша вакансия</h2>
+                    <div class="d-grid gap-2 mt-3">
+                        <a class="btn btn-primary" href="{% url 'jobs:vacancy_applications' vacancy.slug %}">Отклики</a>
+                        <a class="btn btn-outline-primary" href="{% url 'jobs:vacancy_update' vacancy.slug %}">Изменить</a>
+                        {% if vacancy.status != 'archived' %}
+                            <form method="post" action="{% url 'jobs:vacancy_archive' vacancy.slug %}" class="d-grid">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-secondary" type="submit">Снять с публикации</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% elif application %}
+                    <h2 class="h5">Вы откликнулись</h2>
+                    <p class="mb-2">{{ application.created_at|date:"j E Y" }}</p>
+                    <span class="badge {{ application.status_css }}">{{ application.get_status_display }}</span>
+                    <p class="mt-3 mb-0"><a href="{% url 'jobs:my_applications' %}">Все мои отклики</a></p>
+                {% elif user.is_authenticated %}
+                    <h2 class="h5">Подходит эта работа?</h2>
+                    <p class="text-body-secondary">Работодатель увидит ваш телефон, почту и сопроводительное письмо.</p>
+                    <a class="btn btn-primary w-100" href="{% url 'jobs:vacancy_apply' vacancy.slug %}">Откликнуться</a>
+                {% else %}
+                    <h2 class="h5">Подходит эта работа?</h2>
+                    <p class="text-body-secondary">Чтобы откликнуться, войдите или зарегистрируйтесь. Это займёт минуту.</p>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={% url 'jobs:vacancy_apply' vacancy.slug %}">Войти и откликнуться</a>
+                        <a class="btn btn-outline-primary" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+
+    {% if employer %}
+        <section class="section">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-baseline gap-1">
+                <h2 class="section-title mb-0">Отзывы о работодателе</h2>
+                <a href="{% url 'jobs:employer_reviews' employer.profile.slug %}">
+                    {% if employer_summary.count %}Все отзывы ({{ employer_summary.count }}){% else %}Страница отзывов{% endif %}
+                </a>
+            </div>
+            {% if employer_summary.count %}
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <span class="rating-value">{{ employer_summary.average|floatformat:1 }}</span>
+                    {% include 'jobs/_rating.html' with stars=employer_summary.stars value=employer_summary.average prefix="Средняя оценка" %}
+                </div>
+                {% for review in employer_reviews %}
+                    <article class="panel review mt-2">
+                        <div class="d-flex justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                {% include 'jobs/_rating.html' with stars=review.rating value=review.rating %}
+                                <strong>{{ review.author.first_name|default:review.author.username }}</strong>
+                            </div>
+                            <time class="small text-body-secondary" datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"j E Y" }}</time>
+                        </div>
+                        <p class="review-text mt-2 mb-0">{{ review.text|truncatechars:300 }}</p>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="text-body-secondary mt-2 mb-0">Отзывов пока нет. Их оставляют соискатели, которых работодатель пригласил на собеседование.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if similar %}
+        <section class="section">
+            <h2 class="section-title">Похожие вакансии</h2>
+            {% for vacancy in similar %}
+                {% include 'jobs/_vacancy_row.html' %}
+            {% endfor %}
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

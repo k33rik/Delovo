@@ -1,0 +1,12 @@
+{% load jobs_extras %}<div class="mt-2">
+    <a class="btn btn-sm {% if application.unread_count %}btn-primary{% else %}btn-outline-primary{% endif %}"
+       href="{{ application.get_chat_url }}">
+        {% if application.unread_count %}
+            Переписка: {{ application.unread_count }} {{ application.unread_count|ru_plural:"новое,новых,новых" }}
+        {% elif application.message_count %}
+            Переписка ({{ application.message_count }})
+        {% else %}
+            Написать сообщение
+        {% endif %}
+    </a>
+</div>

@@ -1,0 +1,46 @@
+{% load jobs_extras %}
+<div class="module dl-summary">
+  <h2>Сводка</h2>
+  <ul class="dl-summary-alerts">
+    <li>
+      {% if moderation_count %}
+        <a href="{{ moderation_url }}"><span class="dl-summary-number">{{ moderation_count }}</span> {{ moderation_count|ru_plural:"вакансия ждёт,вакансии ждут,вакансий ждут" }} проверки</a>
+        {% if moderation_waiting_days %}— самая давняя {{ moderation_waiting_days }} {{ moderation_waiting_days|ru_plural:"день,дня,дней" }}{% else %}— все поступили за последние сутки{% endif %}
+      {% else %}
+        Вакансий на проверке нет.
+      {% endif %}
+    </li>
+    <li>
+      {% if feedback_count %}
+        <a href="{{ feedback_url }}"><span class="dl-summary-number">{{ feedback_count }}</span> {{ feedback_count|ru_plural:"обращение,обращения,обращений" }} без ответа</a>
+      {% else %}
+        Нерешённых обращений нет.
+      {% endif %}
+    </li>
+  </ul>
+  <table>
+    <caption>За последние {{ days }} дней</caption>
+    <thead>
+      <tr>
+        <th scope="col">Показатель</th>
+        <th scope="col">Сейчас</th>
+        <th scope="col">Неделей раньше</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in week %}
+        <tr>
+          <th scope="row">
+            {% if row.count %}<a href="{{ row.url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}
+            {% if row.note %}<br><span class="mini dl-summary-note">{{ row.note }}</span>{% endif %}
+          </th>
+          <td class="dl-summary-count">
+            {{ row.count }}
+            {% if row.delta > 0 %}<span class="dl-summary-note">(+{{ row.delta }})</span>{% elif row.delta < 0 %}<span class="dl-summary-note">({{ row.delta }})</span>{% endif %}
+          </td>
+          <td>{{ row.previous }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

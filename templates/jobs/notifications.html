@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 48rem;">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+        <h1 class="h2 mb-0">Уведомления</h1>
+        {% if notifications %}
+            <form method="post" action="{% url 'jobs:notifications_clear' %}"
+                  onsubmit="return confirm('Удалить все уведомления? Это действие нельзя отменить.');">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger" type="submit">Удалить все</button>
+            </form>
+        {% endif %}
+    </div>
+    {% if notifications %}
+        <ul class="list-unstyled notification-list">
+            {% for item in notifications %}
+                <li class="panel notification{% if item.pk in unread_ids %} is-new{% endif %}">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            {% if item.pk in unread_ids %}<span class="badge match-badge">Новое</span>{% endif %}
+                            {% if item.url %}<a href="{{ item.url }}">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}
+                        </div>
+                        <div class="d-flex align-items-start gap-2 flex-shrink-0">
+                            <time class="small text-body-secondary text-nowrap" datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"j E, H:i" }}</time>
+                            <form method="post" action="{% url 'jobs:notification_delete' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="notification" value="{{ item.pk }}">
+                                <button class="notification-delete" type="submit" title="Удалить уведомление" aria-label="Удалить уведомление">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="panel">
+            <p class="mb-0">
+                Уведомлений пока нет. Здесь появятся новые отклики на ваши вакансии, ответы работодателей
+                на ваши отклики, новые сообщения и итоги проверки вакансий.
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

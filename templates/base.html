@@ -1,0 +1,207 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Тема до отрисовки страницы, чтобы не было вспышки светлой темы.
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (error) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        // Версия для слабовидящих: размер, цвета, интервал, изображения (см. static/js/a11y.js).
+        try {
+          var a11y = JSON.parse(localStorage.getItem('a11y') || '{}');
+          var attrs = {size: 'data-a11y-size', scheme: 'data-a11y-scheme', spacing: 'data-a11y-spacing', images: 'data-a11y-images'};
+          var defaults = {size: '100', scheme: 'normal', spacing: 'normal', images: 'on'};
+          for (var key in attrs) {
+            if (a11y[key] && a11y[key] !== defaults[key]) document.documentElement.setAttribute(attrs[key], a11y[key]);
+          }
+        } catch (error) {}
+      })();
+    </script>
+    <title>{% block title %}{{ SITE_TAGLINE }}{% endblock %} | {{ SITE_NAME }}</title>
+    <meta name="description" content="{% block description %}{{ SITE_NAME }} — поиск работы и сотрудников во всех сферах: торговля, стройка, медицина, транспорт, образование и другие.{% endblock %}">
+    <link rel="icon" href="{% static 'img/favicon.svg' %}?v={{ STATIC_VERSION }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ STATIC_VERSION }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+{% include '_icons.html' %}
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+<nav class="navbar navbar-expand-xl site-nav">
+    <div class="container">
+        <a class="brand navbar-brand" href="{% url 'jobs:home' %}">{{ SITE_NAME }}</a>
+        {% if user.is_authenticated %}
+            {# Город пользователя: вакансии этого города идут первыми (окно #city-modal ниже). #}
+            <button class="nav-link nav-icon city-toggle ms-auto me-1 order-xl-last ms-xl-2 me-xl-0" type="button"
+                    data-bs-toggle="modal" data-bs-target="#city-modal" title="Выбрать город">
+                <span class="nav-icon-glyph"><svg aria-hidden="true"><use href="#i-geo"></use></svg></span>
+                <span class="visually-hidden">Ваш город:</span>
+                <span class="city-toggle-name">{{ user_city|default:"Ваш город" }}</span>
+            </button>
+        {% endif %}
+        {# Вне сворачиваемого меню: кнопка видна на любой ширине, в том числе при крупном тексте. #}
+        <button class="nav-link nav-icon a11y-toggle {% if not user.is_authenticated %}ms-auto {% endif %}me-2 order-xl-last ms-xl-2 me-xl-0" type="button"
+                data-a11y-toggle aria-controls="a11y-panel" aria-expanded="false" aria-pressed="false"
+                title="Версия для слабовидящих">
+            <span class="nav-icon-glyph">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg>
+            </span>
+            <span class="visually-hidden">Версия для слабовидящих</span>
+        </button>
+        {% if user.is_authenticated %}
+            {# На телефоне меню внизу, а уведомления — в шапке. #}
+            <a class="nav-link nav-icon nav-mobile-only me-1" href="{% url 'jobs:notifications' %}" title="Уведомления">
+                <span class="nav-icon-glyph">
+                    <svg aria-hidden="true"><use href="#i-bell"></use></svg>
+                    {% if unread_notifications %}<span class="badge match-badge nav-badge" aria-label="непрочитанных: {{ unread_notifications }}">{{ unread_notifications }}</span>{% endif %}
+                </span>
+                <span class="visually-hidden">Уведомления</span>
+            </a>
+        {% endif %}
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'jobs:vacancy_list' %}">Вакансии</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'jobs:job_match' %}">Подбор работы</a></li>
+                {% if is_organization %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'jobs:vacancy_create' %}">Разместить вакансию</a></li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav align-items-xl-center">
+                {% if user.is_authenticated %}
+                    {# Иконки — из templates/_icons.html. Подпись видна в свёрнутом меню и для экранных дикторов. #}
+                    <li class="nav-item">
+                        <a class="nav-link nav-icon" href="{% url 'jobs:conversations' %}" title="Сообщения">
+                            <span class="nav-icon-glyph">
+                                <svg aria-hidden="true"><use href="#i-envelope"></use></svg>
+                                {% include '_unread_badge.html' %}
+                            </span>
+                            <span class="nav-icon-label">Сообщения</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-icon" href="{% url 'jobs:favorites' %}" title="Избранное">
+                            <span class="nav-icon-glyph">
+                                <svg aria-hidden="true"><use href="#i-heart"></use></svg>
+                                {% if favorite_ids %}<span class="badge match-badge nav-badge" aria-label="в избранном: {{ favorite_ids|length }}">{{ favorite_ids|length }}</span>{% endif %}
+                            </span>
+                            <span class="nav-icon-label">Избранное</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-icon" href="{% url 'jobs:notifications' %}" title="Уведомления">
+                            <span class="nav-icon-glyph">
+                                <svg aria-hidden="true"><use href="#i-bell"></use></svg>
+                                {% if unread_notifications %}<span class="badge match-badge nav-badge" aria-label="непрочитанных: {{ unread_notifications }}">{{ unread_notifications }}</span>{% endif %}
+                            </span>
+                            <span class="nav-icon-label">Уведомления</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ user.get_full_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% include '_account_menu_items.html' %}
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Войти</a></li>
+                    <li class="nav-item"><a class="btn btn-primary ms-xl-2" href="{% url 'accounts:register' %}">Регистрация</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<section class="a11y-panel" id="a11y-panel" aria-label="Настройки для слабовидящих" hidden>
+    <div class="container">
+        <div class="a11y-group" role="group" aria-label="Размер текста">
+            <span class="a11y-group-label">Размер текста:</span>
+            <button class="a11y-btn" type="button" data-a11y-set="size:100" aria-label="Обычный размер текста">А</button>
+            <button class="a11y-btn" type="button" data-a11y-set="size:125" aria-label="Крупный текст" style="font-size: 1.15em">А</button>
+            <button class="a11y-btn" type="button" data-a11y-set="size:150" aria-label="Очень крупный текст" style="font-size: 1.35em">А</button>
+        </div>
+        <div class="a11y-group" role="group" aria-label="Цвета">
+            <span class="a11y-group-label">Цвета:</span>
+            <button class="a11y-btn" type="button" data-a11y-set="scheme:normal">Обычные</button>
+            <button class="a11y-btn a11y-swatch-bw" type="button" data-a11y-set="scheme:bw" aria-label="Чёрный текст на белом">Ц</button>
+            <button class="a11y-btn a11y-swatch-wb" type="button" data-a11y-set="scheme:wb" aria-label="Белый текст на чёрном">Ц</button>
+            <button class="a11y-btn a11y-swatch-blue" type="button" data-a11y-set="scheme:blue" aria-label="Тёмно-синий текст на голубом">Ц</button>
+        </div>
+        <div class="a11y-group" role="group" aria-label="Интервал">
+            <span class="a11y-group-label">Интервал:</span>
+            <button class="a11y-btn" type="button" data-a11y-set="spacing:normal">Обычный</button>
+            <button class="a11y-btn" type="button" data-a11y-set="spacing:wide">Большой</button>
+        </div>
+        <div class="a11y-group" role="group" aria-label="Изображения">
+            <span class="a11y-group-label">Изображения:</span>
+            <button class="a11y-btn" type="button" data-a11y-set="images:on">Показывать</button>
+            <button class="a11y-btn" type="button" data-a11y-set="images:off">Скрыть</button>
+        </div>
+        <div class="a11y-group ms-xl-auto">
+            <button class="a11y-btn" type="button" data-a11y-reset>Обычная версия сайта</button>
+            <button class="a11y-btn" type="button" data-a11y-close aria-label="Свернуть панель">✕</button>
+        </div>
+    </div>
+</section>
+
+{% include '_bottom_nav.html' %}
+{% if user.is_authenticated %}{% include '_city_modal.html' %}{% endif %}
+
+<main class="flex-grow-1" id="main" tabindex="-1">
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer mt-5 py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+            <a class="brand" href="{% url 'jobs:home' %}">{{ SITE_NAME }}</a>
+            <div class="text-body-secondary small">{{ SITE_TAGLINE }}. © {% now "Y" %}</div>
+        </div>
+        <ul class="list-unstyled d-flex flex-wrap gap-4 mb-0">
+            <li><a href="{% url 'jobs:about' %}">О сервисе</a></li>
+            {% if can_post_vacancies %}<li><a href="{% url 'jobs:vacancy_create' %}">Работодателям</a></li>{% endif %}
+            <li><a href="{% url 'jobs:feedback' %}">Обратная связь</a></li>
+            <li><a href="{% url 'jobs:privacy' %}">Политика обработки персональных данных</a></li>
+        </ul>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+<script src="{% static 'js/theme.js' %}?v={{ STATIC_VERSION }}"></script>
+<script src="{% static 'js/a11y.js' %}?v={{ STATIC_VERSION }}"></script>
+{% if user.is_authenticated %}
+    {# Живые обновления по вебсокету: новые сообщения, счётчик, подсказки (jobs/live.py). #}
+    <div class="toast-container live-toasts" data-live-toasts aria-live="polite"></div>
+    <script src="{% static 'js/live.js' %}?v={{ STATIC_VERSION }}"></script>
+    <script src="{% static 'js/city.js' %}?v={{ STATIC_VERSION }}"></script>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

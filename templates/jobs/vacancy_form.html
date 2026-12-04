@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_filters %}
+{% block title %}{% if object %}Изменить вакансию{% else %}Разместить вакансию{% endif %}{% endblock %}
+{% block content %}
+<div class="container mt-4 prose">
+    <h1 class="h3">{% if object %}Изменить вакансию{% else %}Новая вакансия{% endif %}</h1>
+    <p class="text-body-secondary">
+        {% if object %}После сохранения вакансия снова пройдёт проверку.{% else %}Вакансия появится на сайте после проверки модератором.{% endif %}
+    </p>
+    <form class="panel" method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button class="btn btn-primary" type="submit">{% if object %}Сохранить и отправить на проверку{% else %}Отправить на проверку{% endif %}</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/phone.js' %}?v={{ STATIC_VERSION }}"></script>{% endblock %}

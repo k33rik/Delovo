@@ -1,0 +1,23 @@
+{# Пункты меню учётной записи: выпадающее меню в шапке и «Профиль» в нижней панели на телефоне. #}
+<li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Профиль</a></li>
+<li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">Сменить пароль</a></li>
+<li><hr class="dropdown-divider"></li>
+{% if is_organization %}
+    <li><a class="dropdown-item" href="{% url 'jobs:my_vacancies' %}">Мои вакансии</a></li>
+    <li><a class="dropdown-item" href="{% url 'jobs:stats' %}">Статистика</a></li>
+{% else %}
+    <li><a class="dropdown-item" href="{% url 'jobs:resume' %}">Моё резюме</a></li>
+    <li><a class="dropdown-item" href="{% url 'jobs:my_applications' %}">Мои отклики</a></li>
+{% endif %}
+<li><a class="dropdown-item" href="{% url 'jobs:favorites' %}">Избранное и сравнение</a></li>
+<li><a class="dropdown-item" href="{% url 'jobs:notifications' %}">Уведомления</a></li>
+{% if user.is_staff %}
+    <li><a class="dropdown-item" href="{% url 'admin:index' %}">Управление сайтом</a></li>
+{% endif %}
+<li><hr class="dropdown-divider"></li>
+<li>
+    <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="dropdown-item">Выйти</button>
+    </form>
+</li>

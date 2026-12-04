@@ -1,0 +1,2 @@
+{# Счётчик непрочитанных сообщений у «Сообщений»: есть всегда (при нуле скрыт), чтобы static/js/live.js обновлял его без перезагрузки. #}
+<span class="badge match-badge nav-badge" data-unread-messages aria-label="непрочитанных: {{ unread_messages }}"{% if not unread_messages %} hidden{% endif %}>{{ unread_messages }}</span>

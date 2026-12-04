@@ -1,0 +1,6 @@
+<div class="quiz-options">
+    {% for choice in field %}
+        <label class="quiz-option">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+    {% endfor %}
+</div>
+{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}

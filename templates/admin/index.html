@@ -1,0 +1,22 @@
+{% extends "admin/index.html" %}
+{% load jobs_extras %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .dl-summary .dl-summary-alerts { margin: 0; padding: 10px; list-style: none; }
+  .dl-summary .dl-summary-alerts li { margin: 0 0 6px; padding: 0; font-size: 0.875rem; list-style: none; }
+  .dl-summary .dl-summary-alerts li:last-child { margin-bottom: 0; }
+  .dl-summary .dl-summary-number { font-weight: 700; font-size: 1rem; }
+  .dl-summary table { width: 100%; }
+  .dashboard .dl-summary thead th, .dl-summary td { width: auto; white-space: nowrap; }
+  .dl-summary td.dl-summary-count { font-weight: 700; }
+  .dl-summary .dl-summary-note { color: var(--body-quiet-color); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="app-list">
+  {% admin_summary %}
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}

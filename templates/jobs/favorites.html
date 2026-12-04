@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Избранное{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1 class="h2">Избранное</h1>
+    <p class="hero-lead mb-4">
+        Здесь собраны вакансии, которые вам понравились. Сравните их, чтобы понять, какая работа подходит вам больше всего.
+    </p>
+
+    {% if vacancies %}
+        {# Общая форма для отмеченных вакансий: «Сравнить» и «Удалить отмеченные». #}
+        <form id="favorites-form" method="post" action="{% url 'jobs:favorites_compare' %}">{% csrf_token %}</form>
+        {% if vacancies|length > 1 %}
+            <div class="panel compare-bar d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3"
+                 data-favorites data-max-compared="{{ max_compared }}">
+                <div>
+                    <p class="mb-0">
+                        Отметьте от 2 до {{ max_compared }} вакансий для сравнения.
+                        Если ничего не отмечать, сравним последние добавленные.
+                    </p>
+                    {# «Выделить все» и счётчик работают через static/js/favorites.js; без JS скрыты. #}
+                    <p class="mb-0 small text-body-secondary" data-selected-count aria-live="polite" hidden></p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary" type="button" data-select-all aria-pressed="false" hidden>Выделить все</button>
+                    <button class="btn btn-outline-danger" type="submit" form="favorites-form" data-remove-selected
+                            formaction="{% url 'jobs:favorites_remove' %}">Удалить отмеченные</button>
+                    <button class="btn btn-primary" type="submit" form="favorites-form">Сравнить</button>
+                </div>
+            </div>
+        {% else %}
+            <div class="panel mb-3">
+                <p class="mb-0">Добавьте в избранное ещё хотя бы одну вакансию, чтобы сравнить их.</p>
+            </div>
+        {% endif %}
+
+        {% for vacancy in vacancies %}
+            <div class="favorite-item">
+                {% if vacancies|length > 1 %}
+                    <label class="compare-check" title="Отметить">
+                        <input type="checkbox" name="vacancy" value="{{ vacancy.slug }}" form="favorites-form">
+                        <span class="visually-hidden">Отметить «{{ vacancy.title }}»</span>
+                    </label>
+                {% endif %}
+                <div class="flex-grow-1">{% include 'jobs/_vacancy_row.html' with favorite_remove=True %}</div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="panel">
+            <p>В избранном пока пусто. Нажимайте «♡ В избранное» у понравившихся вакансий, и они появятся здесь.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" href="{% url 'jobs:vacancy_list' %}">Смотреть вакансии</a>
+                <a class="btn btn-outline-primary" href="{% url 'jobs:job_match' %}">Пройти подбор работы</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/favorites.js' %}?v={{ STATIC_VERSION }}"></script>{% endblock %}

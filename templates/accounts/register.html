@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_filters %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="container mt-5" style="max-width: 34rem;">
+    <h1 class="h3">Регистрация</h1>
+    <p class="text-body-secondary">
+        Соискатели ищут работу и откликаются на вакансии. Организации размещают вакансии и получают отклики.
+    </p>
+    <form class="panel" method="post" action="{% url 'accounts:register' %}" data-account-form>
+        {% csrf_token %}
+        {{ form.account_type|as_crispy_field }}
+        <div data-organization-fields>
+            {{ form.organization_name|as_crispy_field }}
+            {{ form.inn|as_crispy_field }}
+        </div>
+        {{ form.username|as_crispy_field }}
+        {{ form.email|as_crispy_field }}
+        {{ form.first_name|as_crispy_field }}
+        {{ form.last_name|as_crispy_field }}
+        {{ form.password1|as_crispy_field }}
+        {{ form.password2|as_crispy_field }}
+        {{ form.personal_data_consent|as_crispy_field }}
+        {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+        <p class="small text-body-secondary">Как мы обращаемся с данными, описано в <a href="{% url 'jobs:privacy' %}" target="_blank" rel="noopener">политике обработки персональных данных</a>.</p>
+        <button class="btn btn-primary w-100" type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="mt-3">Уже зарегистрированы? <a href="{% url 'accounts:login' %}">Войдите</a></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Поля организации показываются, только когда выбран тип «Организация».
+  (function () {
+    const form = document.querySelector('[data-account-form]');
+    const fields = form.querySelector('[data-organization-fields]');
+    function update() {
+      const checked = form.querySelector('input[name="account_type"]:checked');
+      fields.hidden = !checked || checked.value !== 'organization';
+    }
+    form.querySelectorAll('input[name="account_type"]').forEach((input) => input.addEventListener('change', update));
+    update();
+  })();
+</script>
+{% endblock %}

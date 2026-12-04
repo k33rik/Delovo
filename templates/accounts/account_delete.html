@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load crispy_forms_filters %}
+{% block title %}Удаление учётной записи{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 36rem;">
+    <a href="{% url 'accounts:profile' %}">← Профиль</a>
+    <h1 class="h3 mt-2">Удаление учётной записи</h1>
+
+    <div class="panel danger-zone mt-3">
+        <h2 class="h5">Что будет удалено</h2>
+        <ul class="mb-2">
+            <li>учётная запись «{{ user.username }}» и данные профиля;</li>
+            {% if is_organization %}
+                <li>все вакансии организации и отклики на них, переписка с соискателями;</li>
+            {% else %}
+                <li>резюме, отклики и переписка с работодателями;</li>
+            {% endif %}
+            <li>избранное, уведомления и согласие на обработку персональных данных.</li>
+        </ul>
+        <p class="mb-0 text-body-secondary">
+            Восстановить учётную запись будет нельзя.
+            {% if not is_organization %}Если вы просто временно не ищете работу, можно <a href="{% url 'accounts:profile' %}">приостановить резюме</a>.{% endif %}
+        </p>
+    </div>
+
+    <div class="panel mt-3">
+        {% if by_email %}
+            <h2 class="h5">Шаг 1. Получите код</h2>
+            <p class="text-body-secondary">Пришлём одноразовый код на {{ user.email }}. Он действует 10 минут.</p>
+            <form method="post" action="{% url 'accounts:account_delete' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="send_code">
+                <button class="btn btn-outline-primary" type="submit">{% if code_sent %}Отправить код ещё раз{% else %}Отправить код на почту{% endif %}</button>
+            </form>
+            <h2 class="h5 mt-4">Шаг 2. Подтвердите удаление</h2>
+        {% else %}
+            <h2 class="h5">Подтвердите удаление</h2>
+            <p class="text-body-secondary">В учётной записи не указана почта, поэтому вместо кода введите текущий пароль.</p>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:account_delete' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            {{ form|crispy }}
+            <button class="btn btn-danger" type="submit"{% if by_email and not code_sent %} disabled{% endif %}>Удалить учётную запись навсегда</button>
+            {% if by_email and not code_sent %}<div class="small text-body-secondary mt-2">Кнопка станет доступна после отправки кода.</div>{% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

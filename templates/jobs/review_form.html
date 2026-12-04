@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load crispy_forms_filters %}
+{% block title %}{% if review %}Изменить отзыв{% else %}Отзыв о работодателе{% endif %}{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 40rem;">
+    <a href="{% url 'jobs:employer_reviews' organization.profile.slug %}">← Отзывы о работодателе</a>
+    <h1 class="h3 mt-2">{% if review %}Изменить отзыв{% else %}Отзыв о работодателе{% endif %}</h1>
+    <p class="text-body-secondary">
+        {{ organization_name }}. Отзыв увидят все посетители сайта, организация сможет на него ответить.
+        Пишите по существу и без оскорблений — модератор может скрыть такой отзыв.
+    </p>
+    <form class="panel" method="post" action="{% url 'jobs:review_edit' organization.profile.slug %}">
+        {% csrf_token %}
+        <fieldset class="mb-3">
+            <legend class="form-label">{{ form.rating.label }}</legend>
+            <div class="rating-input">
+                {% for choice in form.rating %}
+                    <label class="quiz-option">{{ choice.tag }}<span><span class="rating-stars" aria-hidden="true">{% for i in "12345" %}<span class="{% if forloop.counter <= choice.data.value %}is-on{% endif %}">★</span>{% endfor %}</span> {{ choice.choice_label }}</span></label>
+                {% endfor %}
+            </div>
+            {% for error in form.rating.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </fieldset>
+        {{ form.text|as_crispy_field }}
+        <button class="btn btn-primary" type="submit">{% if review %}Сохранить изменения{% else %}Опубликовать отзыв{% endif %}</button>
+    </form>
+</div>
+{% endblock %}

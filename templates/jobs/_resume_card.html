@@ -1,0 +1,16 @@
+<div class="resume-card">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-1">
+        <h3 class="h6 mb-0">Резюме: {{ resume.position }}</h3>
+        <span class="small text-body-secondary">обновлено {{ resume.updated_at|date:"j E Y" }}</span>
+    </div>
+    <div class="meta mt-1">
+        <span>{{ resume.city }}</span>{% if resume.category %}<span>{{ resume.category.title }}</span>{% endif %}<span>{{ resume.get_experience_display|lower }}</span><span>{{ resume.salary_display|lower }}</span>
+    </div>
+    <dl class="resume-fields mt-2 mb-0">
+        {% if resume.phone %}<dt>Телефон</dt><dd><a href="tel:{{ resume.phone }}">{{ resume.phone }}</a></dd>{% endif %}
+        {% if resume.skills %}<dt>Навыки</dt><dd>{{ resume.skills }}</dd>{% endif %}
+        {% if resume.work_history %}<dt>Опыт работы</dt><dd>{{ resume.work_history }}</dd>{% endif %}
+        {% if resume.education %}<dt>Образование</dt><dd>{{ resume.education }}</dd>{% endif %}
+        {% if resume.about %}<dt>О себе</dt><dd>{{ resume.about }}</dd>{% endif %}
+    </dl>
+</div>
