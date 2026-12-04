@@ -50,13 +50,3 @@ powershell -ExecutionPolicy Bypass -File .\start_dev.ps1
 4. Соискатель находит вакансию через поиск и откликается.
 5. Работодатель видит отклики в разделе «Мои вакансии» и меняет их статус,
    соискатель видит ответ в разделе «Мои отклики».
-
-## Перед публикацией в интернете
-
-- задайте переменные окружения `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`,
-  `DJANGO_ALLOWED_HOSTS`, а при работе по HTTPS — `DJANGO_HTTPS=1`;
-- настройте почту для писем восстановления пароля и уведомлений: `DJANGO_EMAIL_HOST` (например, `smtp.yandex.ru`),
-  `DJANGO_EMAIL_PORT` (465 или 587), `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD`, при необходимости
-  `DJANGO_EMAIL_FROM`. Пока они не заданы, в режиме разработки письма уходят в Mailpit (см. ниже);
-- заполните страницу «Политика обработки персональных данных» (`templates/jobs/privacy.html`);
-- соберите статику: `python manage.py collectstatic`.
